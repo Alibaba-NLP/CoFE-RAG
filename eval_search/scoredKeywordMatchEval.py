@@ -22,8 +22,13 @@ class ScoredKeywordMatchEval(BaseEval):
         else:
             logging.error(f"Parsed files not found in the input folder. Please check if {fpath} exists and the soft link is correct.")
 
-    def find_gold_from_offline(self, fine_keywords, query='', error_ratio=0.15, return_results=False):
-        return self.find_gold(self.offline_doc, fine_keywords, query, error_ratio, return_results, need_norm=False)
+    def find_gold_from_offline(self, fine_keywords, query='', error_ratio=0.15, return_results=False, coarse_keywords=None):
+        return self.find_gold(
+            self.offline_doc, fine_keywords,
+            coarse_keywords=coarse_keywords if coarse_keywords is not None else [""],
+            query=query, error_ratio=error_ratio, return_results=return_results,
+            need_norm=False,
+        )
 
     def process(self, input_folder: str, output_folder: str):
         recall_results_list = json.load(open(os.path.join(input_folder, "recall_results.json")))
@@ -55,7 +60,10 @@ class ScoredKeywordMatchEval(BaseEval):
                 if gold_result:
                     hit_by = "recall_hit"
             if hit_by is None:
-                gold_result = self.find_gold_from_offline(fine_keywords, query, error_ratio=self.eval_error_ratio, return_results=True)
+                gold_result = self.find_gold_from_offline(
+                    fine_keywords, query, error_ratio=self.eval_error_ratio,
+                    return_results=True, coarse_keywords=coarse_keywords,
+                )
                 if gold_result:
                     hit_by = "offline_hit"
 
